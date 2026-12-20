@@ -1,0 +1,38 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+dist-ssr/
+
+# Logs and local overrides
+logs/
+*.log
+*.local
+
+# Private key and service credential files
+*.pem
+*.key
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+*credential*.json
+
+# Operating system and editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+.#*
+~$*
