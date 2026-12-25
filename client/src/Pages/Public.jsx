@@ -1,6 +1,7 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { BrowserRouter, Link, useLocation, useNavigationType, matchPath } from "react-router-dom";
 import Navigation from "./Home/Navigation";
+import ChatWidget from "../Components/Chatbot/ChatWidget";
 import {findService} from "./catalog";
 import "../premium/PremiumExperience.css";
 import "./Home/HomePage.css";
@@ -97,6 +98,7 @@ function Layout(){
         <Link to="/#contact">Consultation</Link><a href="#content">Back to top ↑</a></div>
       <small>© {new Date().getFullYear()} ADSSolutions</small>
     </footer>
+    <ChatWidget />
   </>;
 }
 export default function Public(){

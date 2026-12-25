@@ -7,6 +7,7 @@
     const helmet = require("helmet");
     const rateLimit = require("express-rate-limit");
     const enquiryRoutes = require("./src/routes/enquiryRoutes");
+    const chatRoutes = require("./src/routes/chatRoutes");
 
     const app = express();
     const PORT = process.env.PORT || 5000;
@@ -53,6 +54,8 @@
 
     // Customer Enquiry Routes
     app.use("/api/enquiries", enquiryRoutes);
+    // AI Chatbot Routes
+    app.use("/api/chat", chatRoutes);
 
     // 404 handler
     app.use((req, res) => {

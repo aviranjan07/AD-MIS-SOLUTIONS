@@ -43,3 +43,38 @@ export async function submitEnquiry(fields) {
     throw new Error("We could not confirm your enquiry. Your details are saved on this page. Please try again later.");
   }
 }
+
+
+export async function sendChatMessage(message) {
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}/api/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ message }),
+    });
+  } catch {
+    throw new Error(
+      "Unable to connect to our assistant. Please check your internet connection."
+    );
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (response.status === 429) {
+    throw new Error(
+      data?.message || "Too many messages. Please wait before trying again."
+    );
+  }
+
+  if (!response.ok || !data?.success) {
+    throw new Error(
+      data?.message || "Our AI assistant is temporarily unavailable. Please try again."
+    );
+  }
+
+  return data.reply;
+}
