@@ -1,0 +1,37 @@
+.pf-lead,.pf-grid,.pf-flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,88px)}
+.pf-lead{align-items:center;margin:42px 0 var(--space);grid-template-columns: .85fr 1.15fr}
+.pf-lead>*{min-width:0}
+.pf-lead h1{margin:20px 0}
+.pf-lead h2{margin:12px 0}
+.pf-three,.pf-flow{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-cover,.pf-stage{display:grid;place-items:center;aspect-ratio:16/10;background:radial-gradient(ellipse at 55% 10%,#474038,#141518 80%);border:var(--edge);margin-bottom:24px;overflow:hidden;border-radius:12px;width:100%;position:relative}
+.pf-cover img{width:90%;max-height:95%;object-fit:contain;box-shadow:0 24px 34px #0006;border-radius:6px}
+.pf article:nth-child(even) .pf-cover{background:linear-gradient(140deg,#394445,#121313)}
+.pf article h3{margin:12px 0}
+.pf strong,.pf-gallery span{color:var(--white)}
+.pf label{display:grid;gap:8px;max-width:100%}
+.pf input,.pf select{min-width:0;max-width:100%;padding:14px;background:#15171a;color:var(--white);font:inherit;border:1px solid #888;border-radius:6px}
+.pf-flow{list-style:none;padding:0}
+.pf-flow li{border-top:var(--edge);padding:22px 0;font-size:clamp(20px,2vw,34px)}
+.pf-flow small{display:block;margin-bottom:18px}
+.pf li{line-height:1.8}
+.pf [id]{scroll-margin-top:112px}
+.pf #simulation .screen{max-width:800px;margin:auto}
+.pf-stage{height:min(60svh,620px);aspect-ratio:auto;padding:12px}
+.pf-stage img{position:absolute;width:94%;height:90%;object-fit:contain}
+.pf-stage span{position:absolute;bottom:8px;right:10px;background:#050505;padding:6px 14px}
+.pf-gallery img{object-fit:contain}
+.pf-gallery dialog{width:100%;height:100dvh;max-width:none;max-height:none;background:#050505;color:var(--white);border:0;padding:2vw;margin:0}
+.pf-gallery dialog .choices{justify-content:space-between;margin:0}
+.pf-gallery dialog .pf-stage{height:calc(100dvh - 210px);margin:0}
+.pf-gallery .choices span{flex:1;text-align:center}
+.pf-gallery button{min-height:44px}
+.pf #related nav{border-top:var(--edge);padding-top:28px}
+.pf #related nav a{text-align:left}
+@media(max-width:980px){.pf-three{grid-template-columns:1fr 1fr}.pf-lead{grid-template-columns:1fr}}
+@media(max-width:680px){.pf-grid,.pf-flow{grid-template-columns:1fr}.pf-gallery .choices span{order:3;flex-basis:100%}.pf-stage{height:48svh}.pf-gallery .choices{justify-content:space-between}.pf-lead{margin-top:24px}}
+@media(prefers-reduced-motion:no-preference){
+.pf-lead,.pf-stage img,.pf article{animation:rise .48s var(--ease) both}
+.pf-cover img{transition:transform .5s var(--ease)}
+.pf article:hover .pf-cover img{transform:scale(1.035)}
+}

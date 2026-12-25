@@ -20,3 +20,26 @@ export async function checkBackendHealth() {
     };
   }
 }
+
+export async function submitEnquiry(fields) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}/api/enquiries`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields),
+    });
+  } catch {
+    throw new Error("We could not confirm delivery. Check your connection. Your details are still here.");
+  }
+  if (response.status === 429) {
+    throw new Error("Too many attempts. Please wait 15 minutes before trying again.");
+  }
+  const data = await response.json().catch(() => null);
+  if (response.status === 400) {
+    throw new Error(data?.message || "Check the fields and try again.");
+  }
+  if (!response.ok || !data?.success) {
+    throw new Error("We could not confirm your enquiry. Your details are saved on this page. Please try again later.");
+  }
+}
