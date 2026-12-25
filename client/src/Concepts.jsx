@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import form from "./form.jpg";
 import { ArrowDown, ArrowUpRight, Activity, Users, Workflow, Check, Play, Layers } from "lucide-react";
 import "./Concepts.css";
@@ -89,7 +89,7 @@ export default function Concept({design}) {
   const demo = <Demo active={active} choose={choose}/>;
   return <main className={design} id="top">
     <header>
-      <a href="#top" className="logo"><i aria-hidden="true"/>ADSSolutions</a>
+      <a href="#top" className="logo"><i aria-hidden="true"/>ADSolutions</a>
       <small>Prototype / {design}</small>
       <nav><a href="#solutions">Solutions</a><a href="#demo">Demo <ArrowUpRight size={15}/></a></nav>
     </header>
@@ -124,7 +124,7 @@ export default function Concept({design}) {
         {design==="A" ? <a href="#demo">Try {tools[active].name} in Axis <ArrowUpRight/></a> : demo}
       </div>
     </section>
-    <footer><small>ADSSolutions / Local prototype {design}</small><a href="#top">Back to top ↑</a></footer>
+    <footer><small>ADSolutions / Local prototype {design}</small><a href="#top">Back to top ↑</a></footer>
   </main>;
 }
 

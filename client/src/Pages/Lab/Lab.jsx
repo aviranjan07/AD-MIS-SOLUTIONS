@@ -16,7 +16,7 @@ const studios={
 function Intro(){
  const [group,pick]=useState("All");
  return <div className="folio lab-intro">
-   <small>ADSSolutions / Live demo lab</small>
+   <small>ADSolutions / Live demo lab</small>
    <h1>Try the tools.<em>Run the business.</em></h1>
    <p>Explore seven interactive studios with fictional records. Nothing is sent to a live business. Use invented details only. Leaving or reloading a studio clears your changes.</p>
    <div className="choices"><Link className="primary" to="/demos/crm">Launch CRM →</Link><Link to="/project-estimator">Configure your solution</Link></div>
@@ -79,7 +79,7 @@ function Workspace({demo:d,prepare,studio,setStudio}){
 export default function Lab({path,Content,Missing,...props}){
  const d=directory.find(item=>item.url===path);
  const overview=path==="/demos";
- return <Content title={overview?"Live Demo Lab":d?.name||"Page not found"} description={overview?"Explore seven interactive business studios using fictional data.":d?d.summary+" in an isolated fictional demonstration.":"Explore the ADSSolutions demo lab."}>
+ return <Content title={overview?"Live Demo Lab":d?.name||"Page not found"} description={overview?"Explore seven interactive business studios using fictional data.":d?d.summary+" in an isolated fictional demonstration.":"Explore the ADSolutions demo lab."}>
    {overview?<Intro/>:d?<Workspace demo={d} {...props}/>:<Missing/>}
  </Content>;
 }

@@ -6,7 +6,7 @@ import "./ChatWidget.css";
 const INITIAL_MESSAGE = {
   id: 1,
   role: "assistant",
-  text: "Hello! Welcome to ADSSolutions. 👋 How can I help you today?",
+  text: "Hello! Welcome to ADSolutions. 👋 How can I help you today?",
 };
 
 const QUICK_QUESTIONS = [
@@ -117,7 +117,7 @@ const reply = await sendChatMessage(message, history);
       {isOpen && (
         <section
           className="ads-chat-window"
-          aria-label="ADSSolutions AI assistant"
+          aria-label="ADSolutions AI assistant"
         >
           <header className="ads-chat-header">
             <div className="ads-chat-brand">
@@ -126,7 +126,7 @@ const reply = await sendChatMessage(message, history);
               </div>
 
               <div>
-                <strong>ADSSolutions Assistant</strong>
+                <strong>ADSolutions Assistant</strong>
                 <span>
                   <i className="ads-online-dot" />
                   Here to help you
@@ -207,7 +207,7 @@ const reply = await sendChatMessage(message, history);
           </form>
 
           <div className="ads-chat-footer">
-            Powered by Gemini · ADSSolutions
+            Powered by Gemini · ADSolutions
           </div>
         </section>
       )}

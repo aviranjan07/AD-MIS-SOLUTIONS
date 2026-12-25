@@ -137,7 +137,7 @@ export default function PremiumExperience(){
       <Solutions select={select}/>
       <Work select={select}/>
       <section id="about" className="section brief">
-        <div><small>About ADSSolutions</small><h2>Build. Automate.<br/><em>Analyze. Teach.</em></h2></div>
+        <div><small>About ADSolutions</small><h2>Build. Automate.<br/><em>Analyze. Teach.</em></h2></div>
         <p>We connect the website your customers see with the systems your team uses every day. We map the work, build the tools and teach your team how to use them.</p>
       </section>
       <section id="consult" className="section">

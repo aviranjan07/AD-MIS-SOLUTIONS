@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ArrowUpRight, ArrowDown, ArrowRight, Menu, X, Play, RotateCcw, ChartNoAxesCombined, Workflow, Users, Check, Layers, Cpu, Bell, Inbox, CalendarClock, UserCheck } from "lucide-react";
 import image from "./form.jpg";
 import "./Hybrid.css";
@@ -165,7 +165,7 @@ export default function Hybrid() {
         </div>
       </section>
       <section id="about" className="section brief">
-        <div><small>03 / About ADSSolutions</small><h2>Build. Automate.<br/><em>Analyze. Teach.</em></h2></div>
+        <div><small>03 / About ADSolutions</small><h2>Build. Automate.<br/><em>Analyze. Teach.</em></h2></div>
         <p>We connect the website your customers see with the systems your team uses every day. We map the work, build the tools and teach your team how to use them.</p>
       </section>
       <section id="consult" className="section">

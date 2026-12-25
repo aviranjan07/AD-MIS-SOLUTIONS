@@ -63,7 +63,7 @@ export function Process() {
 export function Academy({action}) {
   return <section id="academy" className="section academy">
     <div className="columns">
-      <div><small>ADSSolutions Academy / Planned</small><h2>Learn by <em>building.</em></h2>
+      <div><small>ADSolutions Academy / Planned</small><h2>Learn by <em>building.</em></h2>
         <p>We’re planning practical lessons built around everyday tasks, from cleaning a sales sheet to creating an interactive report. Courses are not open for enrolment.</p>
         {action}</div>
       <Directory rows={[
@@ -106,14 +106,14 @@ export function Expertise() {
 
 export function About() {
   return <section id="about" className="section">
-    <small>Why ADSSolutions</small><h2>Build. Automate.<br/><em>Analyze. Teach.</em></h2>
+    <small>Why ADSolutions</small><h2>Build. Automate.<br/><em>Analyze. Teach.</em></h2>
     <div className="columns"><p>We start with the decision your team needs to make. Then we trace the records, tools and handoffs behind it.</p>
       <p>Try the <a href="#demo">Axis demo</a> to see how an enquiry becomes a follow-up and a report. Our approach pairs maintainable software with clear project updates, documentation and agreed training.</p></div>
   </section>;
 }
 
 const questions = [
-  ["What services does ADSSolutions provide?","We design websites, custom applications, workflow automation, management reports and dashboards."],
+  ["What services does ADSolutions provide?","We design websites, custom applications, workflow automation, management reports and dashboards."],
   ["Can you automate Excel and Google Sheets reports?","Yes. We can combine source files, validate entries and schedule summaries using spreadsheet tools and Apps Script."],
   ["Can you build a custom CRM?","Yes. We can map your sales stages, enquiry fields, assignment rules and follow-up process."],
   ["Can you create Power BI dashboards?","Yes. We can define metrics, model your data and design dashboards around the decisions your team makes."],

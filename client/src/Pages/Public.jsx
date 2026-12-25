@@ -31,7 +31,7 @@ function Content({title,description,children}){
   const lastPath=useRef(null);
   const action = useNavigationType();
   useLayoutEffect(()=>{
-    document.title=title===home[1]?title:title+" | ADSSolutions";
+    document.title=title===home[1]?title:title+" | ADSolutions";
     document.querySelector('meta[name="description"]').content=description;
     document.querySelector('meta[property="og:title"]').content=document.title;
     document.querySelector('meta[property="og:description"]').content=description;
@@ -62,7 +62,7 @@ function Layout(){
   const service=findService(matchPath("/services/:slug",path)?.params.slug);
   const invalid=path==="/pricing" && (new URLSearchParams(location.search).has("package") || (new URLSearchParams(location.search).has("service")&&!findService(new URLSearchParams(location.search).get("service"))));
   const [Page,title,description]=(!invalid&&pages[path]) || (service ? [Services,service.name,service.description] :
-    [Missing,"Page not found","Return to ADSSolutions, browse services or request a project consultation."]);
+    [Missing,"Page not found","Return to ADSolutions, browse services or request a project consultation."]);
   const [brief,setBrief]=useState({});
   const [studio,setStudio]=useState(null);
   const [draft,setDraft]=useState({});
@@ -96,7 +96,7 @@ function Layout(){
       <div><Link to="/services">Services</Link><Link to="/portfolio">Work</Link><Link to="/demos">Live demos</Link><Link to="/#academy">Academy</Link>
         <Link to="/pricing">Pricing</Link><Link to="/project-estimator">Project Studio</Link>
         <Link to="/#contact">Consultation</Link><a href="#content">Back to top ↑</a></div>
-      <small>© {new Date().getFullYear()} ADSSolutions</small>
+      <small>© {new Date().getFullYear()} ADSolutions</small>
     </footer>
     <ChatWidget />
   </>;

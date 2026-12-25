@@ -16,7 +16,7 @@ export function Brand({ onClick }) {
         <path fill="#59caff" d="M0 33 17 3h8L8 33z"/>
         <path fill="#8171ff" d="m14 33 13-23 14 23H30l-4-8-4 8z"/>
       </svg>
-      ADSSolutions
+      ADSolutions
     </a>
   );
 }

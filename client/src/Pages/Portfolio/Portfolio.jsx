@@ -112,7 +112,7 @@ function Study({p,prepare,studio,setStudio}){
 export default function Portfolio({path,Content,Missing,...props}){
   const overview=path==="/portfolio";
   const p=lookup(path.slice("/portfolio/".length));
-  return <Content title={overview?"Portfolio":p?.title||"Page not found"} description={overview?"Explore ADSSolutions design concepts and interactive demonstrations with fictional data.":(p&&p.description+(directory.some(d=>d.project===p.slug)?" Interactive sandbox available.":""))||"Browse the ADSSolutions project collection."}>
+  return <Content title={overview?"Portfolio":p?.title||"Page not found"} description={overview?"Explore ADSolutions design concepts and interactive demonstrations with fictional data.":(p&&p.description+(directory.some(d=>d.project===p.slug)?" Interactive sandbox available.":""))||"Browse the ADSolutions project collection."}>
     {!overview&&!p?<Missing/>:<div className="folio pf">{overview?<Collection/>:<Study p={p} {...props}/>}</div>}
   </Content>;
 }

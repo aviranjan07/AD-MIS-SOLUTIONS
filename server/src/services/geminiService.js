@@ -11,7 +11,7 @@ if (!apiKey) {
 const ai = new GoogleGenAI({ apiKey });
 
 const SYSTEM_INSTRUCTION = `
-You are the AI customer support assistant for ADSSolutions.
+You are the AI customer support assistant for ADSolutions.
 
 Your responsibilities:
 - Answer questions politely and clearly.
