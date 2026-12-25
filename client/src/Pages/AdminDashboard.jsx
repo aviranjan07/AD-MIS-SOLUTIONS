@@ -24,7 +24,7 @@ const STATUSES = [
   "Lost",
 ];
 
-function AdminDashboard({ session, onLogout }) {
+function AdminDashboard({ session, onLogout, onDenied }) {
   const [enquiries, setEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -51,12 +51,33 @@ function AdminDashboard({ session, onLogout }) {
   const headerRef = useRef(null);
   const mainRef = useRef(null);
 
+  const [api, setApi] = useState("Checking");
+  const generation = useRef(0);
+  const adminFetch = useCallback(async (url, options) => {
+    const current = generation.current;
+    const response = await fetch(url, { ...options, signal: AbortSignal.timeout(20000), cache: "no-store" });
+    if (response.status === 401 || response.status === 403) {
+      if (current === generation.current) {
+        onDenied(response.status === 401 ? "Session expired. Please sign in again." : "This account does not have admin access.");
+      }
+      throw new Error("Access denied");
+    }
+    return response;
+  }, [onDenied]);
+
   const fetchEnquiries = useCallback(async () => {
+    const current = Symbol("refresh");
+    generation.current = current;
+    setApi("Checking");
+    fetch(API_URL + "/api/health", { signal: AbortSignal.timeout(10000), cache: "no-store" })
+      .then(async response => response.ok && (await response.json()).success)
+      .then(ok => { if (current === generation.current) setApi(ok ? "Online" : "Unavailable"); })
+      .catch(() => { if (current === generation.current) setApi("Unavailable"); });
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/api/enquiries`, {
+      const response = await adminFetch(`${API_URL}/api/enquiries`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${session.access_token}`,
@@ -69,20 +90,21 @@ function AdminDashboard({ session, onLogout }) {
         throw new Error(data.message || "Unable to load enquiries.");
       }
 
-      setEnquiries(data.enquiries || []);
-    } catch (err) {
-      setError(err.message || "Something went wrong.");
+      if (!Array.isArray(data.enquiries)) throw new Error("Invalid response");
+      if (current === generation.current) setEnquiries(data.enquiries);
+    } catch {
+      if (current === generation.current) setError("Unable to load enquiries. Check your connection.");
     } finally {
-      setLoading(false);
+      if (current === generation.current) setLoading(false);
     }
-  }, [session.access_token]);
+  }, [session.access_token, adminFetch]);
 
 
 const updateStatus = async (enquiryId, newStatus) => {
   setUpdatingId(enquiryId);
 
   try {
-    const response = await fetch(
+    const response = await adminFetch(
       `${API_URL}/api/enquiries/${enquiryId}/status`,
       {
         method: "PATCH",
@@ -116,8 +138,8 @@ const updateStatus = async (enquiryId, newStatus) => {
         : previous
     );
 
-  } catch (err) {
-    window.alert(err.message || "Status update failed.");
+  } catch {
+    window.alert("Status update failed.");
   } finally {
     setUpdatingId(null);
   }
@@ -126,7 +148,7 @@ const updateStatus = async (enquiryId, newStatus) => {
 
 const fetchStatusHistory = async (enquiryId, requestId) => {
   try {
-    const response = await fetch(
+    const response = await adminFetch(
       `${API_URL}/api/enquiries/${enquiryId}/history`,
       {
         method: "GET",
@@ -149,10 +171,9 @@ const fetchStatusHistory = async (enquiryId, requestId) => {
       setHistoryError("");
     }
 
-  } catch (error) {
+  } catch {
     if (detailsRequestRef.current === requestId) {
-      console.error("Status history error:", error);
-      setHistoryError(error.message || "Unable to load history.");
+      setHistoryError("Unable to load history.");
     }
   } finally {
     if (detailsRequestRef.current === requestId) {
@@ -167,7 +188,7 @@ const fetchEnquiryNotes = async (enquiryId, requestId) => {
     setNotesLoading(true);
     setNotesError("");
 
-    const response = await fetch(
+    const response = await adminFetch(
       `${API_URL}/api/enquiries/${enquiryId}/notes`,
       {
         headers: {
@@ -186,10 +207,9 @@ const fetchEnquiryNotes = async (enquiryId, requestId) => {
       setEnquiryNotes(data.notes || []);
       setNotesError("");
     }
-  } catch (error) {
+  } catch {
     if (detailsRequestRef.current === requestId) {
-      console.error("Fetch notes error:", error);
-      setNotesError(error.message || "Unable to load internal notes.");
+      setNotesError("Unable to load internal notes.");
     }
   } finally {
     if (detailsRequestRef.current === requestId) {
@@ -206,7 +226,7 @@ const saveEnquiryNote = async () => {
   try {
     setSavingNote(true);
 
-    const response = await fetch(
+    const response = await adminFetch(
       `${API_URL}/api/enquiries/${enquiryId}/notes`,
       {
         method: "POST",
@@ -230,10 +250,9 @@ const saveEnquiryNote = async () => {
     setNewNote("");
     await fetchEnquiryNotes(enquiryId, requestId);
 
-  } catch (error) {
+  } catch {
     if (detailsRequestRef.current === requestId) {
-      console.error("Save note error:", error);
-      alert(error.message || "Unable to save note.");
+      alert("Unable to save note.");
     }
   } finally {
     if (detailsRequestRef.current === requestId) {
@@ -250,7 +269,7 @@ const saveFollowUpDate = async () => {
   try {
     setSavingFollowUp(true);
 
-    const response = await fetch(
+    const response = await adminFetch(
       `${API_URL}/api/enquiries/${enquiryId}/follow-up`,
       {
         method: "PATCH",
@@ -289,10 +308,9 @@ const saveFollowUpDate = async () => {
     );
 
     alert("Follow-up date saved successfully!");
-  } catch (error) {
+  } catch {
     if (detailsRequestRef.current === requestId) {
-      console.error("Follow-up save error:", error);
-      alert(error.message || "Unable to save follow-up date.");
+      alert("Unable to save follow-up date.");
     }
   } finally {
     if (detailsRequestRef.current === requestId) {
@@ -404,6 +422,7 @@ useEffect(() => {
 
     return () => {
       active = false;
+      generation.current = null;
     };
   }, [fetchEnquiries]);
 
@@ -423,6 +442,9 @@ const stats = useMemo(() => {
   );
 
   return {
+    recent: enquiries.filter(item => now - Date.parse(item.created_at) <= 7 * 86400000 && Date.parse(item.created_at) <= now).length,
+    active: enquiries.filter(item => ["Contacted", "In Progress"].includes(item.status)).length,
+    pending: pendingFollowUps.length,
     total: enquiries.length,
 
     new: enquiries.filter((item) => item.status === "New").length,
@@ -593,7 +615,17 @@ const getFollowUpStatus = (item) => {
           </button>
         </div>
 
-        <section className="admin-stats">
+        <section className="admin-health" aria-label="Service health" aria-live="polite">
+          <span>API <b>{api}</b></span>
+          <span>Database read <b>{loading ? "Checking" : error ? "Unconfirmed" : "Successful"}</b></span>
+          <span>Analytics <b>Not integrated</b></span>
+          {!loading && !error && <>
+            <span>Last 7 days <b>{stats.recent} {stats.recent === 1 ? "enquiry" : "enquiries"}</b></span>
+            <span>Pending follow-ups <b>{stats.pending}</b></span>
+            <span>Contacted or in progress <b>{stats.active}</b></span>
+          </>}
+        </section>
+        {!loading && !error && <section className="admin-stats">
 
           <div className="admin-stat-card">
             <Inbox />
@@ -675,7 +707,7 @@ const getFollowUpStatus = (item) => {
 </div>
 
 
-        </section>
+        </section>}
 
         <section className="admin-enquiries">
 
@@ -714,9 +746,9 @@ const getFollowUpStatus = (item) => {
           </div>
 
           {loading ? (
-            <p className="admin-message">Loading enquiries...</p>
+            <div role="status" className="admin-message">Loading enquiries...<div className="admin-placeholder" /></div>
           ) : error ? (
-            <div className="admin-error">
+            <div role="alert" className="admin-error">
               {error}
               <button onClick={fetchEnquiries}>Try Again</button>
             </div>
@@ -813,7 +845,7 @@ const getFollowUpStatus = (item) => {
           )}
 
           <p className="admin-result-count">
-            Showing {filteredEnquiries.length} of {enquiries.length} enquiries
+            Showing {filteredEnquiries.length} of {enquiries.length} {enquiries.length === 1 ? "enquiry" : "enquiries"}
           </p>
 
         </section>

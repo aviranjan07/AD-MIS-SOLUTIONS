@@ -8,71 +8,56 @@ import "../index.css";
 export default function AdminPage() {
   const [session, setSession] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
+  const [failure, setFailure] = useState("");
+  const [busy, setBusy] = useState(false);
+
   useEffect(() => {
-    // Load optional Admin fonts asynchronously so blocked/offline CDNs never break CSS preload.
-    const href = "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap";
-    if (document.querySelector(`link[data-admin-font="true"]`)) return;
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = href;
-    link.setAttribute("data-admin-font", "true");
-    document.head.appendChild(link);
-    return () => link.remove();
-  }, []);
-  useEffect(() => {
-    let mounted = true;
-
-    const loadSession = async () => {
-      const { data, error } = await supabase.auth.getSession();
-
-      if (mounted) {
-        if (error) {
-          console.error("Session error:", error);
-        }
-
-        setSession(data.session);
-        setAuthChecking(false);
-      }
-    };
-
-    loadSession();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      if (mounted) {
-        setSession(newSession);
-        setAuthChecking(false);
-      }
+    // Supabase emits INITIAL_SESSION, then refresh and cross-tab changes.
+    const timer = setTimeout(() => {
+      setFailure("Session check timed out.");
+      setAuthChecking(false);
+    }, 15000);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      clearTimeout(timer);
+      setSession(next);
+      setAuthChecking(false);
+      if (event === "SIGNED_OUT") setFailure("");
     });
-
     return () => {
-      mounted = false;
+      clearTimeout(timer);
       subscription.unsubscribe();
     };
   }, []);
-  if (authChecking) {
+
+  async function logout() {
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setSession(null);
+      setFailure("");
+    } catch {
+      setFailure("Sign out failed. Check your connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (authChecking || busy || failure) {
     return (
       <div className="admin-login-container">
-        Checking session...
+        <div className="admin-login-form">
+          {busy || authChecking ? <p role="status">{busy ? "Signing out..." : "Checking session..."}</p> : <>
+            <p role="alert">{failure}</p>
+            <button onClick={() => location.reload()}>Retry</button>
+            {session && <button onClick={logout}>Sign out</button>}
+          </>}
+        </div>
       </div>
     );
   }
 
-  if (!session) {
-    return <AdminLogin onLogin={setSession} />;
-  }
-
-  return (
-    <AdminDashboard
-      session={session}
-      onLogout={async () => {
-        const { error } = await supabase.auth.signOut();
-
-        if (error) {
-          console.error("Logout error:", error);
-        }
-      }}
-    />
-  );
+  if (!session) return <AdminLogin onLogin={setSession} />;
+  return <AdminDashboard key={session.user.id} session={session}
+    onLogout={logout} onDenied={setFailure} />;
 }

@@ -22,8 +22,8 @@ function AdminLogin({ onLogin }) {
       if (error) throw error;
 
       onLogin(data.session);
-    } catch (err) {
-      setError(err.message || "Login failed. Please try again.");
+    } catch {
+      setError("Unable to sign in. Check your credentials and connection.");
     } finally {
       setLoading(false);
     }
@@ -36,25 +36,25 @@ function AdminLogin({ onLogin }) {
         <h2>Admin Portal</h2>
         <p>Sign in to manage customer enquiries.</p>
 
-        <label>Email Address</label>
+        <label htmlFor="admin-email">Email Address</label>
         <input
-          type="email"
+          id="admin-email" autoComplete="username" type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Enter admin email"
           required
         />
 
-        <label>Password</label>
+        <label htmlFor="admin-password">Password</label>
         <input
-          type="password"
+          id="admin-password" autoComplete="current-password" type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Enter password"
           required
         />
 
-        {error && <p className="admin-login-error">{error}</p>}
+        {error && <p role="alert" className="admin-login-error">{error}</p>}
 
         <button type="submit" disabled={loading}>
           {loading ? "Signing in..." : "Login"}

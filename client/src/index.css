@@ -28,3 +28,33 @@ select {
   background: #2563eb;
   color: #ffffff;
 }
+
+@font-face {
+  font-family: Manrope;
+  src: url("./premium/manrope.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 800;
+}
+
+.admin-health {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #eff6ff;
+  color: #334155;
+  border-radius: 14px;
+  font-size: .875rem;
+}
+
+.admin-health b {
+  display: block;
+  color: #163865;
+}
+
+.admin-placeholder {
+  margin-top: 1rem;
+  height: 9rem;
+  background: repeating-linear-gradient(#e2e8f0 0 2rem, transparent 2rem 3rem);
+}

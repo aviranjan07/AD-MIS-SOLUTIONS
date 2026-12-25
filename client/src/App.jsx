@@ -4,15 +4,19 @@ import { Component, lazy, Suspense } from "react";
 const admin = location.pathname.replace(/\/$/, "") === "/admin";
 const Page = lazy(() => admin ? import("./Pages/AdminPage") : import("./Pages/Public"));
 
+window.addEventListener("error", () => console.error("Application runtime error"));
+window.addEventListener("unhandledrejection", () => console.error("Unhandled application request"));
+
 class RouteErrorBoundary extends Component {
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch() { console.error("Route rendering failed"); }
   render() {
     if (this.state.hasError) {
       return (
         <div role="alert" style={{ padding: "2rem", fontFamily: "system-ui, sans-serif" }}>
           <h1>Unable to load this page</h1>
-          <p>A required asset could not be loaded. Check your connection and reload.</p>
+          <p>Something went wrong. Check your connection and reload.</p>
           <button type="button" onClick={() => location.reload()}>Reload page</button>
         </div>
       );
