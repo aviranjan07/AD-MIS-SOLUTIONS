@@ -56,7 +56,34 @@ export default function ChatWidget() {
     setIsLoading(true);
 
     try {
-      const reply = await sendChatMessage(message);
+const recentMessages = messages
+  .filter((item) => item.role === "user" || item.role === "assistant")
+  .slice(-10);
+
+const history = [];
+let totalHistoryLength = 0;
+
+for (const item of [...recentMessages].reverse()) {
+  const text = item.text.trim().slice(0, 1000);
+
+  if (!text) continue;
+
+  if (totalHistoryLength + text.length > 4000) {
+    break;
+  }
+
+  history.push({
+    role: item.role,
+    text,
+  });
+
+  totalHistoryLength += text.length;
+}
+
+history.reverse();
+
+
+const reply = await sendChatMessage(message, history);
 
       setMessages((previous) => [
         ...previous,

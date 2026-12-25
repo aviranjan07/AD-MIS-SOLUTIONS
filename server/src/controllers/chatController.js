@@ -3,32 +3,71 @@ const { generateChatReply } = require("../services/geminiService");
 
 async function sendChatMessage(req, res) {
   try {
-    const { message } = req.body || {};
+    const { message, history = [] } = req.body;
 
-    // Validate customer message
-    if (typeof message !== "string" || !message.trim()) {
+    if (
+      typeof message !== "string" ||
+      !message.trim() ||
+      message.length > 1000
+    ) {
       return res.status(400).json({
         success: false,
-        message: "Please enter a message.",
+        message: "Please enter a valid message (maximum 1000 characters).",
       });
     }
 
-    if (message.length > 1000) {
+    if (!Array.isArray(history) || history.length > 10) {
       return res.status(400).json({
         success: false,
-        message: "Message cannot exceed 1000 characters.",
+        message: "Invalid conversation history.",
       });
     }
 
-    const reply = await generateChatReply(message);
+    let totalHistoryLength = 0;
+
+    const normalizedHistory = [];
+
+    for (const item of history) {
+      if (
+        !item ||
+        !["user", "assistant"].includes(item.role) ||
+        typeof item.text !== "string" ||
+        !item.text.trim() ||
+        item.text.length > 1000
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid conversation history message.",
+        });
+      }
+
+      const text = item.text.trim();
+      totalHistoryLength += text.length;
+
+      if (totalHistoryLength > 4000) {
+        return res.status(400).json({
+          success: false,
+          message: "Conversation history is too long.",
+        });
+      }
+
+      normalizedHistory.push({
+        role: item.role,
+        text,
+      });
+    }
+
+    const reply = await generateChatReply(
+      message.trim(),
+      normalizedHistory
+    );
 
     return res.status(200).json({
       success: true,
       reply,
     });
   } catch (error) {
-    // Do not expose API keys or provider error details.
-    console.error("Chat service error:", error.message);
+    console.error("Chat controller error:", error.message);
 
     return res.status(503).json({
       success: false,
@@ -36,6 +75,11 @@ async function sendChatMessage(req, res) {
     });
   }
 }
+
+module.exports = {
+  sendChatMessage,
+};
+
 
 module.exports = {
   sendChatMessage,

@@ -45,7 +45,8 @@ export async function submitEnquiry(fields) {
 }
 
 
-export async function sendChatMessage(message) {
+
+export async function sendChatMessage(message, history = []) {
   let response;
 
   try {
@@ -54,7 +55,10 @@ export async function sendChatMessage(message) {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ message }),
+      body: JSON.stringify({
+        message,
+        history: history.slice(-10),
+      }),
     });
   } catch {
     throw new Error(

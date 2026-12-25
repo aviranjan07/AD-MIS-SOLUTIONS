@@ -26,20 +26,31 @@ Your responsibilities:
 You are a helpful assistant, not an employee or a human representative.
 `;
 
-async function generateChatReply(message) {
+async function generateChatReply(message, history = []) {
   if (typeof message !== "string" || !message.trim()) {
     throw new Error("A valid message is required.");
   }
 
-  const response = await ai.models.generateContent({
-    model,
-    contents: message.trim(),
-    config: {
-      systemInstruction: SYSTEM_INSTRUCTION,
-      temperature: 0.5,
-      maxOutputTokens: 500,
-    },
-  });
+const contents = [
+  ...history.map((item) => ({
+    role: item.role === "assistant" ? "model" : "user",
+    parts: [{ text: item.text }],
+  })),
+  {
+    role: "user",
+    parts: [{ text: message.trim() }],
+  },
+];
+
+const response = await ai.models.generateContent({
+  model,
+  contents,
+  config: {
+    systemInstruction: SYSTEM_INSTRUCTION,
+    temperature: 0.5,
+    maxOutputTokens: 500,
+  },
+});
 
   const reply = response.text?.trim();
 
