@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useSample } from "../services/useSample";
 
-export function Team({ preview }) {
-  const { data, save, busy, feedback } = useSample("admin", "team");
+export function Team({ preview, viewAs="admin" }) {
+  const { data, save, busy, feedback } = useSample(viewAs, "team");
   const [filter, setFilter] = useState("");
   const [editing, setEditing] = useState(null);
   const [status, setStatus] = useState("All");
@@ -119,7 +119,7 @@ export function Team({ preview }) {
               >
                 Edit
               </button>
-              {m.active && (
+              {preview && m.active && (
                 <button disabled={busy} onClick={() => preview(m)}>
                   View as employee
                 </button>

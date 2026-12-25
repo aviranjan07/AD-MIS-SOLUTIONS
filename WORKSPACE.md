@@ -9,7 +9,7 @@ Install the locked dependencies in both client and server. Run `npm --prefix cli
 | /admin | Existing Supabase authentication, existing Express endpoints and their CRM dependencies. No automatic fallback to samples. |
 | /workspace | Synthetic CRM with admin navigation, entry, reports, ownership, follow-ups and timeline. Use Employees to try a read-only staff view. |
 | /workspace#projects | Admin side of the sample client portal. A converted lead's details can start a new client project. Use the project-specific preview link to see that client's projects. |
-| /client | Sample Cedar Studio portal with project approvals, revisions, shared text, sample invoices and support threads. |
+| /workspace/client | Sample Cedar Studio portal with project approvals, revisions, shared text, sample invoices and support threads. |
 | /workspace#website | Optional browser measurements and separately labeled fictional charts. Local events are shared within this browser profile. Use Stop and erase to clear them. |
 | /academy | Four public short courses. Notes and progress persist on the browser profile. Completion records are unverified self-study downloads. |
 

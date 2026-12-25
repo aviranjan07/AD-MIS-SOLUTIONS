@@ -22,7 +22,7 @@ export function sampleFetch(view) {
   };
 }
 export async function sample(view, path, body) {
-  const response = await sampleFetch(view)("/api/" + path, {
+  const response = await (typeof view==="function"?view:sampleFetch(view))("/api/" + path, {
     method: body ? "POST" : path === "reset" ? "DELETE" : "GET",
     body: JSON.stringify(body),
   });

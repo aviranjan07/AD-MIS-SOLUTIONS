@@ -119,7 +119,7 @@ function push(items, value) {
 function event(s, r, activity, previous, current_value) {
   push(s.events, {
     enquiry_id: r.id,
-    actor: admin,
+    actor: s.actor || admin,
     happened_at: now(),
     activity,
     previous,
@@ -145,7 +145,7 @@ function assign(s, r, target) {
   );
   Object.assign(r, {
     assigned_to: target,
-    assigned_by: admin,
+    assigned_by: s.actor || admin,
     assigned_at: now(),
   });
 }
@@ -263,7 +263,7 @@ function project(s, b, client) {
     else check(false);
   }
 }
-module.exports = function sandbox() {
+module.exports = function sandbox({ protectedMode = false } = {}) {
   const app = express();
   const spaces = new Map();
   app.disable("x-powered-by");
@@ -271,17 +271,53 @@ module.exports = function sandbox() {
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
     check(["GET", "POST", "PATCH", "DELETE"].includes(req.method));
-    const key = req.get("X-AD-Demo");
+    const portal = protectedMode ? req.portal : null;
+    if (protectedMode) check(portal);
+    const key = portal ? portal.key : req.get("X-AD-Demo");
     check(/^[a-f0-9-]{36}$/.test(key || ""), "Invalid sandbox session.", 401);
     const time = Date.now();
     for (const [id, x] of spaces) if (x.expires < time) spaces.delete(id);
     if (!spaces.has(key)) {
       check(spaces.size < 64, "Sample server is busy.", 503);
-      spaces.set(key, { data: seed() });
+      const data = seed();
+      if (portal) {
+        data.staff[1].team = "Reporting";
+        data.staff.forEach((m, i) => (m.fixtureIndex = i));
+        data.projects.push({
+          id: randomUUID(),
+          clientId: "north",
+          name: "Northern launch",
+          company: "North Studio",
+          due: day(offset(7)),
+          milestones: [],
+          files: [],
+          invoices: [],
+        });
+      }
+      spaces.set(key, { data });
     }
     const space = spaces.get(key);
     space.expires = time + 7200000;
-    const role = req.get("X-AD-View");
+    let role = req.get("X-AD-View");
+    if (portal) {
+      const { actor, can } = portal;
+      const own = space.data.staff.find(
+        (m) => m.fixtureIndex === actor.staff && m.active,
+      );
+      const manager = can("crm.team");
+      const projectRead = can("projects.summary");
+      const scope = space.data.staff.filter(
+        (m) => m.active && m.team === actor.department,
+      );
+      req.scope = manager ? scope.map((m) => m.user_id) : null;
+      if (can("crm.manage")) role = "admin";
+      else if (manager) role = "manager";
+      else if (can("projects.own") && actor.clientId)
+        role = "client:" + actor.clientId;
+      else if (can("crm.own") && own) role = own.user_id;
+      else check(false, "No linked workspace membership.", 403);
+      req.summary = projectRead;
+    }
     const clientId =
       role === "client"
         ? "cedar"
@@ -292,7 +328,8 @@ module.exports = function sandbox() {
       (m) => m.user_id === role && m.active,
     );
     check(
-      employee ||
+      req.scope ||
+        employee ||
         role === "admin" ||
         (clientId && space.data.projects.some((p) => p.clientId === clientId)),
       "Inactive preview.",
@@ -304,6 +341,7 @@ module.exports = function sandbox() {
     req.admin = role === "admin";
     // Mutations commit only after all validation (including bulk transfers).
     req.s = req.method === "GET" ? space.data : structuredClone(space.data);
+    if (portal) req.s.actor = portal.actor.email;
     req.done = (data = {}) => {
       if (req.method !== "GET") {
         check(
@@ -312,6 +350,7 @@ module.exports = function sandbox() {
           409,
         );
         space.data = req.s;
+        if (portal) portal.activity("Updated " + req.path.split("/").at(-1));
       }
       res.json({ success: true, ...data });
     };
@@ -324,6 +363,15 @@ module.exports = function sandbox() {
     req.done();
   });
   app.get("/projects", (req) => {
+    if (req.summary) {
+      const projects = req.s.projects
+        .filter(
+          (p) => p.clientId === "cedar" && req.employee.fixtureIndex === 0,
+        )
+        .map(({ name, due }) => ({ name, due }));
+      return req.done({ projects });
+    }
+    check(!req.scope, "Project access denied.", 403);
     check(!req.employee, "Client or admin only.", 403);
     const projects = req.s.projects.filter(
       (p) => req.admin || p.clientId === req.clientId,
@@ -334,6 +382,7 @@ module.exports = function sandbox() {
     req.done({ projects, tickets });
   });
   app.post("/projects", (req) => {
+    check(!req.scope);
     check(!req.employee, "Client or admin only.", 403);
     const b = req.body;
     if (b.action === "create") {
@@ -363,7 +412,7 @@ module.exports = function sandbox() {
     req.done();
   });
   app.use((req, res, next) => {
-    check(req.admin || req.employee, "CRM access denied.", 403);
+    check(req.admin || req.scope || req.employee, "CRM access denied.", 403);
     next();
   });
   app.get("/enquiries", (req, res) => {
@@ -373,9 +422,19 @@ module.exports = function sandbox() {
       Object.values(q).every((x) => typeof x === "string" && x.length <= 300) &&
         (!q.from || !q.to || q.from <= q.to),
     );
-    const staff = req.admin ? s.staff : [req.employee];
+    const staff = req.admin
+      ? s.staff
+      : req.scope
+        ? s.staff.filter((m) => req.scope.includes(m.user_id))
+        : [req.employee];
     const rows = s.leads
-      .filter((r) => req.admin || r.assigned_to === req.employee.user_id)
+      .filter(
+        (r) =>
+          req.admin ||
+          (req.scope
+            ? req.scope.includes(r.assigned_to)
+            : r.assigned_to === req.employee.user_id),
+      )
       .map((r) => {
         const row = {
           ...r,
@@ -384,7 +443,7 @@ module.exports = function sandbox() {
             "Unassigned",
         };
         if (!req.admin) {
-          delete row.follow_up_notes;
+          if (!req.scope) delete row.follow_up_notes;
           delete row.assigned_by;
         }
         return row;
@@ -403,10 +462,39 @@ module.exports = function sandbox() {
     req.done({
       ...result,
       admin: req.admin,
+      teamActions: Boolean(req.scope),
       staff: staff.filter((m) => m.active),
     });
   });
   app.use((req, res, next) => {
+    if (req.scope) {
+      if (req.method === "GET" && req.path === "/team") {
+        return req.done({
+          team: req.s.staff
+            .filter((m) => req.scope.includes(m.user_id))
+            .map(({ name, user_id, team }) => ({
+              name,
+              user_id,
+              team,
+              count: req.s.leads.filter((l) => l.assigned_to === user_id)
+                .length,
+            })),
+        });
+      }
+      const match = /^\/enquiries\/([a-f0-9-]+)\/(assignment|follow-up)$/.exec(
+        req.path,
+      );
+      check(
+        req.method === "PATCH" &&
+          match &&
+          req.scope.includes(record(req.s.leads, match[1]).assigned_to),
+        "Team access required.",
+        403,
+      );
+      if (match[2] === "assignment")
+        check(req.scope.includes(req.body.owner), "Team access required.", 403);
+      return next();
+    }
     check(req.admin, "Admin only.", 403);
     next();
   });
@@ -449,7 +537,7 @@ module.exports = function sandbox() {
     push(req.s.notes, {
       enquiry_id: r.id,
       note: field(req.body.note, 2000),
-      created_by_email: admin,
+      created_by_email: req.s.actor || admin,
       created_at: now(),
     });
     req.done({ note: req.s.notes[0] });
@@ -466,28 +554,31 @@ module.exports = function sandbox() {
           enquiry_id: id,
           old_status: r.status,
           new_status: b.status,
-          changed_by_email: admin,
+          changed_by_email: s.actor || admin,
           changed_at: now(),
         });
       r.status = b.status;
     } else if (kind === "assignment") assign(s, r, b.owner);
     else if (kind === "follow-up") followup(s, r, b);
     else check(false);
+    if (req.scope) {
+      const row = { ...r };
+      delete row.assigned_by;
+      return req.done({ enquiry: row });
+    }
     req.done({ enquiry: r });
   });
   app.use((req, res) =>
     res.status(404).json({ success: false, message: "Unknown demo route." }),
   );
   app.use((error, req, res, next) =>
-    res
-      .status(error.status || 500)
-      .json({
-        success: false,
-        message:
-          error.status && !error.type
-            ? error.message
-            : "Unable to process sample data.",
-      }),
+    res.status(error.status || 500).json({
+      success: false,
+      message:
+        error.status && !error.type
+          ? error.message
+          : "Unable to process sample data.",
+    }),
   );
   return app;
 };

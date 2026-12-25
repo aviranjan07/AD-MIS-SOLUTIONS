@@ -252,7 +252,7 @@ export function Analytics({ data, query }) {
     </section>
   );
 }
-export function Actions({ lead, staff, save, busy }) {
+export function Actions({ lead, staff, save, busy,team=false }) {
   const pending = !!lead.follow_up_date;
   const [owner, setOwner] = useState(lead.assigned_to || "");
   return (
@@ -262,7 +262,7 @@ export function Actions({ lead, staff, save, busy }) {
         <Choice
           label="Lead owner"
           items={[
-            ["", "Unassigned"],
+            ...(team?[]:[["", "Unassigned"]]),
             ...staff.map((s) => [s.user_id, s.email]),
           ]}
           value={owner}

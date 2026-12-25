@@ -3,11 +3,11 @@ import { Component, lazy, Suspense } from "react";
 // Separate document entries keep the admin and studio CSS resets isolated.
 const path = location.pathname.replace(/\/+$/, "");
 const Page = lazy(() =>
-  path === "/admin"
+  /^\/(admin|manager|super-admin|employee|client|student|profile|portal|login|forgot-password|reset-password|verify-email|access-denied)(\/|$)/.test(path)
     ? import("./Pages/AdminPage")
     : path === "/academy"
       ? import("./Pages/Academy")
-      : ["/client", "/workspace"].includes(path)
+      : ["/workspace/client", "/workspace"].includes(path)
         ? import("./Pages/Workspace")
         : import("./Pages/Public"),
 );

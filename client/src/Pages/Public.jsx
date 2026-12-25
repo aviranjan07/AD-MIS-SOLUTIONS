@@ -101,7 +101,7 @@ function Layout(){
     </main>
     <footer className="studio-footer">
       <div><Link className="brand" to="/"><i aria-hidden="true"/>ADS<span>Solutions</span></Link><p>Build. Automate. Analyze. Teach.</p></div>
-      <div><Link to="/services">Services</Link><Link to="/portfolio">Work</Link><Link to="/demos">Live demos</Link><a href="/academy">Academy</a><a href="/client">Client portal · preview</a>
+      <div><Link to="/services">Services</Link><Link to="/portfolio">Work</Link><Link to="/demos">Live demos</Link><a href="/academy">Academy</a><a href="/client">Client portal</a><a href="/login">Sign in</a>
         <button type="button" style={{background:"none",border:0,color:"inherit",cursor:"pointer",textAlign:"left"}} onClick={()=>{
           if(!confirm(measuring?"Erase this browser’s local analytics and stop measuring?":"Store page categories, device type, traffic category and actions on this browser only for up to 90 days? No form or chat content is captured."))return
           try{consent(!measuring);setMeasuring(!measuring);if(!measuring)track()}catch{alert("Storage unavailable")}

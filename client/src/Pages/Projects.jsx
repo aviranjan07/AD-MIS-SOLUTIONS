@@ -255,7 +255,7 @@ function Support({ tickets, busy, send }) {
 export default function Projects({ client, viewAs }) {
   const { data, busy, save, feedback } = useSample(viewAs, "projects");
   const [id, setId] = useState("");
-  const lead = new URLSearchParams(location.search).get("lead");
+  const lead = typeof viewAs==="function"?null:new URLSearchParams(location.search).get("lead");
   const [view, setView] = useState("Delivery");
   const project = data?.projects.find((p) => p.id === id) || data?.projects[0];
   const tickets = data?.tickets.filter((t) => t.project === project.id);
@@ -312,12 +312,12 @@ export default function Projects({ client, viewAs }) {
               ))}
             </select>
           </label>
-          {!client && (
+          {!client && typeof viewAs!=="function" && (
             <a
               href={
                 project.clientId === "cedar"
-                  ? "/client"
-                  : "/client?account=" + project.clientId
+                  ? "/workspace/client"
+                  : "/workspace/client?account=" + project.clientId
               }
             >
               Preview as {project.company}

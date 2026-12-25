@@ -52,10 +52,35 @@ test("responsive lead list, timeline, scheduling and analytics", async (t) => {
     const url = new URL(route.request().url());
     if (url.hostname === "127.0.0.1") return route.continue();
     if (url.hostname !== "mock.test") return route.abort();
+    if (url.pathname === "/api/access/me")
+      return route.fulfill({
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "*",
+        },
+        json: {
+          profile: {
+            id: "admin",
+            email: "admin@example.test",
+            name: "Sample",
+            label: "Admin",
+            home: "/admin",
+            permissions: ["crm.manage"],
+            routes: [["/admin", "Admin dashboard"]],
+          },
+        },
+      });
     if (legacy && url.pathname === "/api/enquiries") {
       return route.fulfill({
-        headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
-        json: { success: true, count: 1, enquiries: [{ ...lead, bucket: undefined }] },
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-headers": "*",
+        },
+        json: {
+          success: true,
+          count: 1,
+          enquiries: [{ ...lead, bucket: undefined }],
+        },
       });
     }
     if (route.request().method() === "PATCH") {

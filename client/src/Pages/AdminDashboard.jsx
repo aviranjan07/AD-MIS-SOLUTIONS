@@ -21,11 +21,11 @@ const STATUSES = ["New", "Contacted", "In Progress", "Converted", "Lost"];
 import Calendar from "./Calendar";
 import Website from "./Website";
 import LegacyAdminDashboard from "./LegacyAdminDashboard";
-function AdminDashboard({ session, onLogout, onDenied, transport }) {
+function AdminDashboard({ session, onLogout, onDenied, transport, embedded=false, initialQuery }) {
   const [enquiries, setEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [query, setQuery] = useState({ page: 1 });
+  const [query, setQuery] = useState(initialQuery||{ page: 1 });
   const [result, setResult] = useState({});
   const [notice, setNotice] = useState("");
   const [version, setVersion] = useState(0);
@@ -489,7 +489,7 @@ function AdminDashboard({ session, onLogout, onDenied, transport }) {
 
   return (
     <div className="admin-dashboard">
-      <header className="admin-header" ref={headerRef}>
+      <header className="admin-header" ref={headerRef} hidden={embedded} style={embedded?{display:"none"}:undefined}>
         <div>
           <h1>ADSolutions</h1>
           <p>{transport ? "Sample CRM" : "Enquiry Management Portal"}</p>
@@ -949,7 +949,7 @@ function AdminDashboard({ session, onLogout, onDenied, transport }) {
               <p>
                 <strong>Status:</strong> {selectedEnquiry.status || "New"}
               </p>
-              {transport &&
+              {transport && !embedded &&
                 result.admin &&
                 selectedEnquiry.status === "Converted" && (
                   <div className="crm">
@@ -989,6 +989,7 @@ function AdminDashboard({ session, onLogout, onDenied, transport }) {
                   ) + " IST"
                 : selectedEnquiry.follow_up_date}
             </p>
+            {result.teamActions && <><p role="status">{notice}</p><Actions key={version} team lead={selectedEnquiry} staff={result.staff} busy={savingFollowUp} save={save}/></>}
             {result.admin && (
               <>
                 {notice && <p role="status">{notice}</p>}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState,useRef } from "react";
 import { courses } from "./courses";
 import { track } from "../services/traffic";
 import { downloadText } from "../services/sample";
@@ -77,24 +77,26 @@ function Lesson({ course, progress, index, update, go }) {
     </article>
   );
 }
-export default function Academy() {
-  const [records, setRecords] = useState(read);
+export default function Academy({learning}={}) {
+  const queue=useRef(Promise.resolve())
+  const available=learning?courses.filter(c=>learning.ids.includes(c.id)):courses
+  const [records, setRecords] = useState(()=>learning?learning.records:read());
   const [path, setPath] = useState(location.hash.slice(1));
   const [filter, setFilter] = useState("");
   const [mine, setMine] = useState(false);
   const [issue, setIssue] = useState(false);
   useEffect(() => {
     document.title = "Academy | ADSolutions";
-    track();
+    if(!learning)track();
     const change = () => {
       setPath(location.hash.slice(1));
       window.scrollTo(0, 0);
     };
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
-  }, []);
+  }, [learning]);
   const [id, part] = path.split("/");
-  const course = courses.find((c) => c.id === id);
+  const course = available.find((c) => c.id === id);
   const progress = records[id];
   const go = (i) => location.assign("#" + id + "/" + i);
   function update(values) {
@@ -103,6 +105,7 @@ export default function Academy() {
       [id]: values ? { ...progress, ...values } : undefined,
     };
     setRecords(next);
+    if(learning){queue.current=queue.current.then(()=>learning.write(id,next[id]||null)).catch(()=>setIssue(true));return}
     try {
       localStorage.setItem(key, JSON.stringify(next));
       setIssue(false);
@@ -110,7 +113,7 @@ export default function Academy() {
       setIssue(true);
     }
   }
-  const list = courses.filter(
+  const list = available.filter(
     (c) =>
       (!mine || records[c.id]) &&
       (c.title + " " + c.tool).toLowerCase().includes(filter.toLowerCase()),
@@ -125,7 +128,7 @@ export default function Academy() {
       : 0;
   return (
     <div className="desk learning">
-      <header className="desk-top">
+      {!learning&&<header className="desk-top">
         <a href="/">
           ADS<span>olutions</span>
         </a>
@@ -134,21 +137,21 @@ export default function Academy() {
           <a href="/#contact">Ask about training</a>
           <a href="/">Website</a>
         </nav>
-      </header>
+      </header>}
       <main className="board">
         <small>ADSolutions Academy · Self-paced</small>
         {issue && (
           <p role="alert">
-            Browser storage unavailable. Progress will last for this page only.
+            Some progress could not be saved. Keep a copy of your notes.
           </p>
         )}
         {!course ? (
           <>
             <h1>Practice the work.</h1>
             <p>
-              Four free short courses ·{" "}
-              {courses.filter((c) => records[c.id]?.completed).length}{" "}
-              completed. Progress and notes are stored in this browser.
+              {available.length} short courses ·{" "}
+              {available.filter((c) => records[c.id]?.completed).length}{" "}
+              completed. {learning?"Progress is private to this sample learner.":"Progress and notes are stored in this browser."}
             </p>
             <div className="inputs">
               <label>
@@ -207,7 +210,7 @@ export default function Academy() {
                 <button
                   onClick={() => {
                     update({ done: 0, notes: {} });
-                    track("Course started");
+                    if(!learning)track("Course started");
                     go(0);
                   }}
                 >

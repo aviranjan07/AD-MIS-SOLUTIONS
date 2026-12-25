@@ -1,6 +1,7 @@
 
 const supabase = require("../config/supabase");
 const { adminEmails } = require("../config/environment");
+const { identity, can } = require("../access/policy");
 const { logServerError } = require("../utils/errorLogger");
 
 // Verify admin authentication
@@ -27,10 +28,9 @@ const requireAdmin = async (req, res, next) => {
       });
     }
 
-    // Check authorized admin email
-    const userEmail = data.user.email?.trim().toLowerCase();
-
-    if (!userEmail || !adminEmails.includes(userEmail)) {
+    const profile = identity(data.user, adminEmails);
+    req.isAdmin = can(profile, "crm.manage");
+    if (!req.isAdmin) {
       return res.status(403).json({
         success: false,
         message: "Admin access denied.",

@@ -34,6 +34,10 @@
     });
 
     app.use("/api", apiLimiter);
+    app.use("/api/access", require("./src/access/live")({
+      auth: require("./src/config/supabase").auth,
+      adminEmails: require("./src/config/environment").adminEmails,
+    }));
 
     // Welcome route
     app.get("/", (req, res) => {

@@ -16,7 +16,7 @@ const tabs = {
   website: "Website analytics",
 };
 export default function Workspace() {
-  const client = location.pathname.replace(/\/+$/, "") === "/client";
+  const client = location.pathname.replace(/\/+$/, "") === "/workspace/client";
   const [tab, setTab] = useState(
     client
       ? "projects"
@@ -91,7 +91,7 @@ export default function Workspace() {
                   {title}
                 </a>
               ))}
-              <a href="/client">Client preview</a>
+              <a href="/workspace/client">Client preview</a>
               <button onClick={reset}>Reset sample</button>
             </>
           )}

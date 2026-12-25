@@ -82,7 +82,7 @@ test("production preview · workspace, client, courses, public enquiry and chat"
       await btn("Explore sample data").click();
       await see("Session conversion");
       await fits();
-      await go("client");
+      await go("workspace/client");
       await see("Dashboard review");
       await fits();
       await btn("Documents & billing").click();
@@ -126,7 +126,7 @@ test("production preview · workspace, client, courses, public enquiry and chat"
       .last()
       .getByRole("button", { name: "Deactivate" })
       .waitFor();
-    await go("client");
+    await go("workspace/client");
     await btn("Approve milestone").click();
     await see(
       "2 of 3 approved · Target " +
