@@ -1,23 +1,44 @@
 import { Component, lazy, Suspense } from "react";
 
 // Separate document entries keep the admin and studio CSS resets isolated.
-const admin = location.pathname.replace(/\/$/, "") === "/admin";
-const Page = lazy(() => admin ? import("./Pages/AdminPage") : import("./Pages/Public"));
+const path = location.pathname.replace(/\/+$/, "");
+const Page = lazy(() =>
+  path === "/admin"
+    ? import("./Pages/AdminPage")
+    : path === "/academy"
+      ? import("./Pages/Academy")
+      : ["/client", "/workspace"].includes(path)
+        ? import("./Pages/Workspace")
+        : import("./Pages/Public"),
+);
 
-window.addEventListener("error", () => console.error("Application runtime error"));
-window.addEventListener("unhandledrejection", () => console.error("Unhandled application request"));
+window.addEventListener("error", () =>
+  console.error("Application runtime error"),
+);
+window.addEventListener("unhandledrejection", () =>
+  console.error("Unhandled application request"),
+);
 
 class RouteErrorBoundary extends Component {
   state = { hasError: false };
-  static getDerivedStateFromError() { return { hasError: true }; }
-  componentDidCatch() { console.error("Route rendering failed"); }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {
+    console.error("Route rendering failed");
+  }
   render() {
     if (this.state.hasError) {
       return (
-        <div role="alert" style={{ padding: "2rem", fontFamily: "system-ui, sans-serif" }}>
+        <div
+          role="alert"
+          style={{ padding: "2rem", fontFamily: "system-ui, sans-serif" }}
+        >
           <h1>Unable to load this page</h1>
           <p>Something went wrong. Check your connection and reload.</p>
-          <button type="button" onClick={() => location.reload()}>Reload page</button>
+          <button type="button" onClick={() => location.reload()}>
+            Reload page
+          </button>
         </div>
       );
     }
@@ -28,7 +49,9 @@ class RouteErrorBoundary extends Component {
 export default function App() {
   return (
     <RouteErrorBoundary>
-      <Suspense fallback={<div role="status">Loading...</div>}><Page /></Suspense>
+      <Suspense fallback={<div role="status">Loading...</div>}>
+        <Page />
+      </Suspense>
     </RouteErrorBoundary>
   );
 }

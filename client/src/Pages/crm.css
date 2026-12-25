@@ -1,0 +1,128 @@
+.crm {
+  margin: 20px 0;
+  color: #172d4e;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.crm nav,
+.crm-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 14px 0;
+}
+.crm-fields {
+  align-items: end;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+.crm label {
+  display: grid;
+  gap: 6px;
+  color: #465972;
+  font-size: 13px;
+  min-width: 0;
+}
+.crm :is(button, input, select, textarea) {
+  font: inherit;
+  box-sizing: border-box;
+  border: 1px solid #ccd9ea;
+  background: white;
+  border-radius: 9px;
+  padding: 10px;
+  color: #173765;
+  min-width: 0;
+  max-width: 100%;
+}
+.crm button {
+  font-weight: 600;
+  cursor: pointer;
+}
+.crm button:is(:hover, [aria-pressed="true"]),
+.crm-fields button {
+  background: #2059c6;
+  color: white;
+}
+.crm button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.crm-grid,
+.crm-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.crm-charts {
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+}
+.crm article {
+  background: #f5f8fd;
+  padding: 16px;
+  border-radius: 12px;
+  max-height: 340px;
+  overflow: auto;
+}
+.crm article strong {
+  display: block;
+  font-size: 24px;
+  color: #1958be;
+  margin-top: 10px;
+}
+.crm-bar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  margin: 12px 0;
+}
+.crm progress {
+  width: 100%;
+  accent-color: #2866cc;
+}
+.crm ol {
+  padding-left: 15px;
+  border-left: 2px solid #b2cff9;
+}
+.crm li {
+  margin: 18px 0;
+  line-height: 1.6;
+}
+.crm small,
+.crm-counts {
+  color: #526582;
+  overflow-wrap: anywhere;
+}
+.crm-counts {
+  font-size: 13px;
+  margin: 15px 0;
+}
+.admin-table td small {
+  display: block;
+}
+.admin-dashboard .admin-modal {
+  overflow-wrap: anywhere;
+  max-width: 720px;
+}
+.admin-dashboard .admin-stat-card[aria-pressed="true"] {
+  border-color: #2563eb;
+}
+.admin-dashboard .admin-stat-card[aria-pressed] {
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .admin-dashboard .admin-modal-overlay {
+    padding: 8px;
+  }
+  .admin-dashboard .admin-modal {
+    padding: 16px;
+  }
+  .crm nav button {
+    flex: 1 1 120px;
+  }
+  .admin-dashboard .admin-stat-card {
+    padding: 12px;
+  }
+}

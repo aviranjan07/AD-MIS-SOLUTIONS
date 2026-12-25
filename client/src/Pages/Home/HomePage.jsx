@@ -24,7 +24,7 @@ export default function HomePage({brief,draft,setDraft}) {
       <Industries/>
       <Work select={select} links={<div className="choices"><Link className="request" to="/portfolio/forma-architecture">Forma case study</Link><Link to="/portfolio">View all projects</Link></div>}/>
       <Process/>
-      <Academy action={request("Academy enquiry","Register learning interest")}/>
+      <Academy action={request("Academy enquiry","Ask about training")}/>
       <Pricing request={request}/>
       <Expertise/>
       <About/>

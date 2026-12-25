@@ -1,3 +1,4 @@
+import {track} from '../../services/traffic'
 import { useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { submitEnquiry } from "../../services/api";
@@ -53,6 +54,7 @@ export default function EnquiryForm({interest,brief,draft,setDraft}) {
     setError("");
     try {
       await submitEnquiry(data);
+      track("Enquiry");
       setSent(data.service);
     } catch (err) {
       setError(err.message);

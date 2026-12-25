@@ -1,3 +1,4 @@
+import {track,enabled,consent} from '../services/traffic'
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { BrowserRouter, Link, useLocation, useNavigationType, matchPath } from "react-router-dom";
 import Navigation from "./Home/Navigation";
@@ -58,6 +59,13 @@ function Content({title,description,children}){
 
 function Layout(){
   const location=useLocation();
+  const [measuring,setMeasuring]=useState(enabled)
+  useLayoutEffect(()=>{
+    track()
+    const click=e=>{if(e.target.closest('a[href$="#contact"]'))track('Contact click')}
+    document.addEventListener("click",click)
+    return ()=>document.removeEventListener("click",click)
+  },[location.pathname])
   const path=location.pathname.replace(/\/+$/,"")||"/";
   const service=findService(matchPath("/services/:slug",path)?.params.slug);
   const invalid=path==="/pricing" && (new URLSearchParams(location.search).has("package") || (new URLSearchParams(location.search).has("service")&&!findService(new URLSearchParams(location.search).get("service"))));
@@ -93,7 +101,11 @@ function Layout(){
     </main>
     <footer className="studio-footer">
       <div><Link className="brand" to="/"><i aria-hidden="true"/>ADS<span>Solutions</span></Link><p>Build. Automate. Analyze. Teach.</p></div>
-      <div><Link to="/services">Services</Link><Link to="/portfolio">Work</Link><Link to="/demos">Live demos</Link><Link to="/#academy">Academy</Link>
+      <div><Link to="/services">Services</Link><Link to="/portfolio">Work</Link><Link to="/demos">Live demos</Link><a href="/academy">Academy</a><a href="/client">Client portal · preview</a>
+        <button type="button" style={{background:"none",border:0,color:"inherit",cursor:"pointer",textAlign:"left"}} onClick={()=>{
+          if(!confirm(measuring?"Erase this browser’s local analytics and stop measuring?":"Store page categories, device type, traffic category and actions on this browser only for up to 90 days? No form or chat content is captured."))return
+          try{consent(!measuring);setMeasuring(!measuring);if(!measuring)track()}catch{alert("Storage unavailable")}
+        }}>{measuring?"Clear local analytics":"Enable local analytics"}</button>
         <Link to="/pricing">Pricing</Link><Link to="/project-estimator">Project Studio</Link>
         <Link to="/#contact">Consultation</Link><a href="#content">Back to top ↑</a></div>
       <small>© {new Date().getFullYear()} ADSolutions</small>

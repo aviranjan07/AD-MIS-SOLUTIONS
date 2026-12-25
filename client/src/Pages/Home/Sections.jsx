@@ -63,8 +63,9 @@ export function Process() {
 export function Academy({action}) {
   return <section id="academy" className="section academy">
     <div className="columns">
-      <div><small>ADSolutions Academy / Planned</small><h2>Learn by <em>building.</em></h2>
-        <p>We’re planning practical lessons built around everyday tasks, from cleaning a sales sheet to creating an interactive report. Courses are not open for enrolment.</p>
+      <div><small>ADSolutions Academy / Self-paced</small><h2>Learn by <em>building.</em></h2>
+        <p>Work through four free short courses with hands-on exercises and quick checks. Your progress stays on this device.</p>
+        <a className="request" href="/academy">Explore courses →</a>
         {action}</div>
       <Directory rows={[
         ["01 / Spreadsheets","Microsoft Excel and Google Sheets"],
@@ -120,7 +121,7 @@ const questions = [
   ["Do you develop websites for small businesses?","Yes. A project can start with service pages and an enquiry form, with room for future integrations."],
   ["How is project pricing determined?","We review features, data sources, integrations, handover and support needs before preparing a quote."],
   ["Can my existing systems be improved?","We can review what works today and recommend focused improvements, integrations or a phased replacement."],
-  ["Do you provide training and support?","Training and maintenance can be included by agreement. The planned Academy is separate from project handover."],
+  ["Do you provide training and support?","Training and maintenance can be included by agreement. The self-paced Academy is separate from project handover."],
   ["How do I request a consultation?",<>Use the <a href="#contact">project enquiry form</a> and describe your current process and desired outcome.</>]
 ];
 

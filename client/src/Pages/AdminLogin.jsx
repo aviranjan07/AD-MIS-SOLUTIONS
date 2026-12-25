@@ -59,6 +59,7 @@ function AdminLogin({ onLogin }) {
         <button type="submit" disabled={loading}>
           {loading ? "Signing in..." : "Login"}
         </button>
+        <a href="/workspace" className="sample-login">Explore the sample workspace</a>
       </form>
     </div>
   );

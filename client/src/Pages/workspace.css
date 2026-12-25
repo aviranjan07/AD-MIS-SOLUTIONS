@@ -1,0 +1,388 @@
+.desk,
+.board {
+  --ink: #132947;
+  --accent: #194dc4;
+  --line: #d5dfef;
+  --soft: #eef4ff;
+  font:
+    15px/1.6 Manrope,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.desk {
+  background: linear-gradient(150deg, #eaf2ff, transparent 550px), #f5f8fc;
+  min-height: 100vh;
+}
+.desk-top,
+.desk-top nav,
+.board .row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.desk-top {
+  background: #102544;
+  color: white;
+  padding: 16px 5%;
+  justify-content: space-between;
+}
+.desk-top > a {
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.9px;
+}
+.desk-top > a span {
+  color: #8ecaff;
+}
+.desk-top a {
+  color: inherit;
+  text-decoration: none;
+}
+.desk-top nav a,
+.desk-top button {
+  background: transparent;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  border: none;
+  padding: 9px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.desk-top nav a:is(:hover, [aria-current]),
+.desk-top button:hover {
+  background: #284878;
+}
+.desk-info {
+  background: #fff4d6;
+  color: #704615;
+  padding: 10px 5%;
+  font-size: 13px;
+}
+.board {
+  max-width: 1240px;
+  padding: 36px 5%;
+  margin: auto;
+}
+.board.schedule {
+  padding: 8px 0;
+}
+.board h1,
+.board h2,
+.board h3,
+.board p {
+  margin: 8px 0 16px;
+}
+.board h1 {
+  font-size: clamp(32px, 4.8vw, 54px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+.board h2 {
+  font-size: clamp(21px, 3vw, 29px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.board p {
+  color: #415671;
+  max-width: 82ch;
+  white-space: pre-line;
+}
+.board small {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #2859a5;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.board .panel,
+.board .metric {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  box-shadow: 0 8px 30px #0b306507;
+  padding: clamp(16px, 2.4vw, 30px);
+  margin: 16px 0;
+  min-width: 0;
+}
+.board .metric {
+  background: var(--ink);
+  color: white;
+}
+.board .metric p {
+  color: white;
+}
+.board .cards,
+.board .inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.board .cards > * {
+  margin: 0;
+}
+.board .inputs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  align-items: end;
+}
+.board .row {
+  margin: 16px 0;
+}
+.board .row > * {
+  min-width: 0;
+}
+.board label {
+  display: grid;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 0;
+  margin: 8px 0;
+}
+.board .inputs label {
+  margin: 0;
+}
+.board :is(select, textarea, input, button, .cta) {
+  border-radius: 10px;
+  padding: 11px 14px;
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid #c3d1e5;
+  color: var(--ink);
+  background: white;
+  min-width: 0;
+  max-width: 100%;
+}
+.board :is(select, input, textarea, progress) {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.board textarea {
+  min-height: 95px;
+  resize: vertical;
+}
+.board :is(button, .cta) {
+  background: var(--accent);
+  color: white;
+  border-color: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.board .row button,
+.board button[aria-pressed="false"] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.board button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.board .row button[aria-pressed="true"],
+.board button:enabled:hover,
+.board .cta:hover {
+  background: var(--ink);
+  color: white;
+}
+.board a,
+.admin-main .crm nav a {
+  font-weight: 700;
+  color: var(--accent, #2256af);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.board .item {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.board summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.board blockquote {
+  background: #f5f8ff;
+  border-left: 4px solid var(--accent);
+  margin: 12px 0;
+  padding: 12px 18px;
+}
+.board [role="alert"] {
+  color: #b82642;
+}
+.board .traffic {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+.board .week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  margin: 18px 0;
+}
+.board .week button {
+  background: #f3f7fd;
+  color: var(--ink);
+  padding: 6px;
+  min-height: 62px;
+  display: grid;
+  place-items: center;
+}
+.board .week button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+.board .week button[aria-current="date"] {
+  border: 2px solid var(--accent);
+}
+.week span {
+  background: #2664da;
+  color: white;
+  border-radius: 30px;
+  min-width: 20px;
+  font-size: 12px;
+}
+.week span.late {
+  background: #b8382c;
+}
+.learning {
+  --accent: #126259;
+  background: linear-gradient(135deg, #e3f2eb, #faf6ec);
+  color: #113a34;
+}
+.learning .desk-top {
+  background: #103f39;
+}
+.learning .board {
+  --ink: #113a34;
+  --soft: #e6f6ef;
+  --accent: #126259;
+  max-width: 1120px;
+}
+.learning .board small {
+  color: #156754;
+}
+.learning .board h1 {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(40px, 6vw, 74px);
+}
+.learning .board p {
+  font-size: 17px;
+}
+.learning .metric button:hover {
+  background: white;
+  color: #126259;
+}
+@media (max-width: 650px) {
+  .board {
+    padding: 24px 4%;
+  }
+  .desk-top nav {
+    gap: 2px;
+  }
+  .desk-top nav a,
+  .desk-top button {
+    font-size: 13px;
+    padding: 9px 7px;
+  }
+  .board .week {
+    gap: 3px;
+    font-size: 11px;
+  }
+  .board .week button {
+    padding: 2px;
+    min-height: 52px;
+    font-size: 12px;
+  }
+  .board .row button {
+    flex: 1 1 auto;
+  }
+  .desk .admin-user {
+    flex-wrap: wrap;
+  }
+  .admin-dashboard .admin-enquiries {
+    min-width: 0;
+  }
+}
+.sample-login {
+  display: block;
+  margin-top: 20px;
+  color: #194dc4;
+  text-align: center;
+  text-decoration: underline;
+}
+@media (max-width: 850px) {
+  .admin-dashboard .admin-table,
+  .admin-dashboard .admin-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .admin-dashboard .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-dashboard .admin-table tr {
+    display: block;
+    border: 1px solid #d8e2f1;
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .admin-dashboard .admin-table td {
+    display: block;
+    overflow-wrap: anywhere;
+    padding: 7px 0 7px 90px;
+    position: relative;
+    border: 0;
+  }
+  .admin-dashboard .admin-table td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    top: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #526582;
+  }
+  .admin-dashboard .admin-table td:first-child,
+  .admin-dashboard .admin-table td:last-child {
+    padding-left: 0;
+  }
+  .admin-dashboard .admin-table td:first-child::before,
+  .admin-dashboard .admin-table td:last-child::before {
+    display: none;
+  }
+  .admin-dashboard .admin-table td:first-child {
+    font-size: 17px;
+    border-bottom: 1px solid #d8e2f1;
+    margin-bottom: 8px;
+  }
+  .admin-dashboard .admin-table small {
+    color: #516783;
+    font-size: 13px;
+  }
+  .admin-dashboard .admin-view-button {
+    width: 100%;
+    justify-content: center;
+  }
+  .admin-dashboard .admin-status {
+    max-width: 100%;
+  }
+  .admin-dashboard .admin-user {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+}
